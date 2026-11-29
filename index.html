@@ -68,14 +68,14 @@ body{color:#f7f8ff}
  </section>
  <nav aria-label="Studio categories">
   <button class="navcard active" data-filter="all" style="--accent:var(--teal)"><span class="navicon">▦</span><span class="navtitle">ALL STUDIO</span><span class="navcount">Explore everything</span></button>
-  <button class="navcard" data-filter="sequencers" style="--accent:var(--red)"><span class="navicon">▥</span><span class="navtitle">SEQUENCERS</span><span class="navcount">8 instruments</span></button>
+  <button class="navcard" data-filter="sequencers" style="--accent:var(--red)"><span class="navicon">▥</span><span class="navtitle">SEQUENCERS</span><span class="navcount">6 instruments</span></button>
   <button class="navcard" data-filter="drums" style="--accent:var(--gold)"><span class="navicon">◉</span><span class="navtitle">DRUM MACHINES</span><span class="navcount">Rhythm tools</span></button>
   <button class="navcard" data-filter="synths" style="--accent:var(--blue)"><span class="navicon">⌁</span><span class="navtitle">SYNTHESIZERS</span><span class="navcount">4 instruments</span></button>
   <button class="navcard" data-filter="effects" style="--accent:var(--purple)"><span class="navicon">✳</span><span class="navtitle">NOISE & EFFECTS</span><span class="navcount">Sound design</span></button>
  </nav>
  <div id="catalog"></div>
  <div class="empty" id="empty">No instruments match your search.</div>
- <div class="note"><strong>One instrument, one file.</strong> A program can appear in several categories without being duplicated. The eight original sequencers are now linked. Other instruments will be connected as their original HTML files are added.</div>
+ <div class="note"><strong>One instrument, one file.</strong> A program can appear in several categories without being duplicated. The six sequencers and two rhythm instruments are linked. Other instruments will be connected as their original HTML files are added.</div>
 </main>
 <footer><span>MY SYNTH STUDIO · by SynthGarage</span><span>Chrome · Android · USB-MIDI ready design</span></footer>
 </div>
@@ -85,10 +85,10 @@ const programs=[
 {id:"paft-dunk",name:"PAFT DUNK",cat:["sequencers"],icon:"🌙"},
 {id:"neon-reaktor-338",name:"NEON REAKTOR 338 – Punk Edition",cat:["sequencers"],icon:"☄️"},
 {id:"bebop-step-machine",name:"Bebop Step Machine",cat:["sequencers"],icon:"🎷"},
-{id:"ms20-noise-lab",name:"MS-20 Noise Lab 3.0 – Blood Storm",cat:["sequencers","drums","effects"],icon:"🌩"},
+{id:"ms20-noise-lab",name:"MS-20 Noise Lab 3.0 – Blood Storm",cat:["drums","effects"],icon:"🌩"},
 {id:"1601-sequencer",name:"1601 Sequencer",cat:["sequencers"],icon:"🎚"},
 {id:"funk-sequencer",name:"FUNK Sequencer MS-20 Mini",cat:["sequencers"],icon:"🪩"},
-{id:"punk-machine",name:"PUNK MACHINE",cat:["sequencers","drums"],icon:"🥁"},
+{id:"punk-machine",name:"PUNK MACHINE",cat:["drums"],icon:"🥁"},
 {id:"tribal-drum-module",name:"Tribal Drum Sequencer Module",cat:["drums"],icon:"🪘"},
 {id:"jp8000-supersaw",name:"JP-8000 Supersaw",cat:["synths"],icon:"🌈"},
 {id:"punk-generator-bass",name:"Punk Generator Bass",cat:["synths"],icon:"🎸"},
@@ -101,8 +101,8 @@ const programs=[
 {id:"reverb",name:"Reverb",cat:["effects"],icon:"✨"}
 ];
 const labels={
-sequencers:["SEQUENCERS","The eight core step and pattern machines."],
-drums:["DRUM MACHINES","Dedicated drum instruments and rhythm modules."],
+sequencers:["SEQUENCERS","Six melodic step and pattern machines."],
+drums:["DRUM MACHINES","Punk Machine, Noise Lab and dedicated rhythm modules."],
 synths:["SYNTHESIZERS","Playable instruments and sound generators."],
 effects:["NOISE & EFFECTS","Noise sources, filters and studio effects."]
 };
