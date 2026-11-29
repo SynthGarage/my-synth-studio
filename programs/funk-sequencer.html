@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10101b">
+<title>FUNK•SEQUENCER – KORG MS-20 MINI 1.4</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#0b0b13;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.app{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-size:21px;font-weight:1000;letter-spacing:1px;color:#eaff00}.logo span{color:#ff42c6}
+.small{font-size:11px;color:#c8c8d4}.status{font-size:11px;color:#d8ff62;text-align:right}
+.module{border-radius:12px;padding:11px;border:1px solid #ffffff25}
+.purple{background:#302052}.pink{background:#4b1e3c}.blue{background:#173b53}.green{background:#174538}.orange{background:#55321b}
+.head{font-size:11px;font-weight:900;letter-spacing:1.3px;margin-bottom:8px}
+button,select,input{font:inherit}
+button{border:1px solid #ffffff35;border-radius:8px;padding:8px 10px;font-size:11px;font-weight:850;background:#ffffff16;color:white;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.98)}
+button.primary{background:#eaff00;color:#151515;border-color:#eaff00}
+button.random{background:#ff42c6;color:#180d19;border-color:#ff8add}
+select,input[type=number]{background:#10101b;color:white;border:1px solid #ffffff45;border-radius:7px;padding:8px;font-size:12px;min-width:0;width:100%}
+input[type=range]{width:100%;accent-color:#eaff00}
+.row{display:flex;gap:7px;align-items:center}.grow{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.field{min-width:0;font-size:10px;color:#ddd}.field label{display:block;margin-bottom:5px}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.stepwrap{position:relative;min-width:0}
+.step{width:100%;height:112px;position:relative;padding:5px 2px 4px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;background:#171725;border:1px solid #ffffff30;border-radius:7px;min-width:0}
+.bar{width:72%;border-radius:4px 4px 2px 2px;min-height:5px;background:linear-gradient(0deg,#00e5ff,#f500b8);box-shadow:0 0 8px #00d9ff55}
+.num{font-size:9px;color:#aaa}.nt{font-size:9px;font-weight:900;white-space:nowrap}
+.step.off{opacity:.35}.step.active{border:2px solid #efff00;box-shadow:0 0 13px #eaff00aa;background:#37351b}
+.step.active .bar{background:#eaff00;box-shadow:0 0 15px #eaff00}.step.active .nt{color:#efff00}
+.led{position:absolute;top:5px;width:6px;height:6px;border-radius:50%;background:#444}
+.step.active .led{background:#efff00;box-shadow:0 0 9px #efff00;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{opacity:.25;transform:scale(.65)}}
+.dropdown{position:absolute;z-index:20;left:50%;top:22px;transform:translateX(-50%);width:104px;background:#211c35;border:1px solid #eaff00;border-radius:9px;padding:6px;box-shadow:0 8px 24px #000c}
+.dropdown select{font-size:11px;padding:6px}.dropdown button{width:100%;margin-top:5px;font-size:10px}
+@media(max-width:420px){body{padding:7px}.module{padding:8px}.step{height:100px}.head{font-size:10px}.logo{font-size:18px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div><div class="logo">FUNK<span>•</span>SEQUENCER</div><div class="small">KORG MS-20 MINI · VERSION 1.4</div></div>
+ <div><div class="small">SYSTEM STATUS</div><div id="status" class="status">READY · 16 STEPS</div></div>
+</header>
+<section class="module purple">
+ <div class="head">01 / GROOVE LIBRARY</div>
+ <div class="row"><select id="preset" class="grow">
+ <option value="0">01 · Robot Riff</option><option value="1">02 · Neon Motor</option><option value="2">03 · Chrome Disco</option><option value="3">04 · Electro Riff</option><option value="4">05 · Funk Machine</option><option value="5">06 · Night Driver</option><option value="6">07 · Rock Circuit</option><option value="7">08 · Synth Attack</option><option value="8">09 · Punk Voltage</option><option value="9">10 · Midnight Groove</option>
+ </select><button id="reset">RESET</button></div>
+</section>
+<section class="module pink">
+ <div class="head">02 / SEQUENCER · TRYKK PÅ BJELKENE FOR Å VELGE NOTE</div>
+ <div id="steps" class="steps"></div>
+ <div class="row" style="justify-content:space-between;margin-top:9px;flex-wrap:wrap"><span class="small">Trykk på bjelke → velg note</span><div class="row"><button id="random" class="random">✦ RANDOM</button><button id="allon">ALL ON</button></div></div>
+</section>
+<div class="grid2">
+ <section class="module blue">
+  <div class="head">03 / TRANSPORT</div>
+  <div class="row"><button id="play" class="primary grow">▶ PLAY</button><button id="stop" class="grow">■ STOP</button></div>
+  <div class="grid2" style="margin-top:9px">
+   <div class="field"><label for="tempo">TEMPO · BPM</label><input id="tempo" type="number" min="40" max="240" value="120"></div>
+   <div class="field"><label for="gate">GATE · %</label><input id="gate" type="number" min="5" max="100" value="65"></div>
+  </div>
+  <div class="field" style="margin-top:9px"><label for="swing">SWING · <span id="swingval">0</span>%</label><input id="swing" type="range" min="0" max="60" value="0"></div>
+  <div class="row" style="margin-top:9px"><button id="loop" class="primary grow">LOOP ON</button><button id="midi" class="grow">CONNECT MIDI</button></div>
+ </section>
+ <section class="module green">
+  <div class="head">04 / ARPEGGIATOR</div>
+  <button id="arp" class="grow" style="width:100%;margin-bottom:8px">ARP OFF</button>
+  <div class="field" style="margin-bottom:8px"><label for="chord">CHORD TYPE</label><select id="chord"><option value="major">Major</option><option value="minor">Minor</option><option value="major9">Major 9</option><option value="minor9">Minor 9</option><option value="dim">Diminished</option><option value="aug">Augmented</option></select></div>
+  <div class="field" style="margin-bottom:8px"><label for="direction">DIRECTION</label><select id="direction"><option value="up">Up</option><option value="down">Down</option><option value="updown">Up / Down</option><option value="random">Random</option></select></div>
+  <div class="grid2"><div class="field"><label for="root">ROOT NOTE</label><select id="root"></select></div><div class="field"><label for="octaves">OCTAVES</label><select id="octaves"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div></div>
+ </section>
+</div>
+<section class="module orange">
+ <div class="head">05 / MIDI & USER SEQUENCES</div>
+ <div class="row" style="flex-wrap:wrap"><button id="save">SAVE SEQUENCE</button><button id="load">LOAD SAVED</button><button id="clear">CLEAR</button></div>
+ <div id="midiinfo" class="small" style="margin-top:8px">MIDI: Ikke tilkoblet · Koble til MS-20 mini med USB OTG.</div>
+</section>
+<div class="small" style="text-align:center">RANDOM lager nye toner og rytmer · Gul LED viser aktivt trinn</div>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const noteName=n=>names[((n%12)+12)%12]+(Math.floor(n/12)-1);
+const presets=[
+[36,36,43,36,48,43,36,38,36,36,43,36,48,50,43,38],
+[36,43,48,43,36,43,50,48,36,43,48,55,50,48,43,38],
+[36,43,48,55,48,43,36,43,36,43,48,55,60,55,48,43],
+[36,36,48,36,43,36,50,36,36,36,48,36,55,50,43,36],
+[36,43,36,48,36,50,43,36,36,43,36,48,55,50,43,38],
+[36,36,43,48,43,36,38,43,36,36,48,50,48,43,38,36],
+[36,36,48,36,43,36,50,43,36,36,48,36,55,50,43,38],
+[36,43,48,50,55,50,48,43,36,43,48,55,60,55,50,43],
+[36,36,38,36,43,36,48,36,36,36,38,36,50,48,43,38],
+[36,43,48,43,50,48,43,36,36,43,48,55,50,48,43,38]
+];
+const defaultOn=Array.from({length:16},(_,i)=>i%2===0);
+let seq=presets[0].map((note,i)=>({note,on:defaultOn[i]}));
+let playing=false,step=0,loop=true,arp=false,access=null,output=null,clock=null,gateTimer=null,arpCache=[];
+names.forEach((n,i)=>{const o=document.createElement('option');o.value=36+i;o.textContent=n+'2';$('root').append(o)});
+function makeArp(){
+ const ints={major:[0,4,7],minor:[0,3,7],major9:[0,4,7,11,14],minor9:[0,3,7,10,14],dim:[0,3,6],aug:[0,4,8]}[$('chord').value];
+ let a=[];for(let oct=0;oct<+$('octaves').value;oct++)ints.forEach(x=>a.push(+$('root').value+x+oct*12));
+ const d=$('direction').value;if(d==='down')a.reverse();if(d==='updown'&&a.length>2)a=a.concat(a.slice(1,-1).reverse());if(d==='random')a.sort(()=>Math.random()-.5);
+ return Array.from({length:16},(_,i)=>a[i%a.length]);
+}
+function draw(){
+ const host=$('steps');host.innerHTML='';
+ seq.forEach((s,i)=>{
+  const shown=arp?arpCache[i]:s.note,wrap=document.createElement('div');wrap.className='stepwrap';
+  const b=document.createElement('button');b.className='step'+(!(arp||s.on)?' off':'')+(playing&&i===step?' active':'');b.type='button';b.setAttribute('aria-label',`Trinn ${i+1}, ${noteName(shown)}. Trykk for å endre.`);
+  const led=document.createElement('span');led.className='led';
+  const bar=document.createElement('span');bar.className='bar';bar.style.height=(10+((shown-24)%48+48)%48*1.25)+'px';
+  const nt=document.createElement('span');nt.className='nt';nt.textContent=noteName(shown);
+  const num=document.createElement('span');num.className='num';num.textContent=String(i+1).padStart(2,'0');
+  b.append(led,bar,nt,num);b.addEventListener('click',()=>openMenu(wrap,i));wrap.append(b);host.append(wrap);
+ });
+}
+function openMenu(wrap,i){
+ document.querySelectorAll('#steps .dropdown').forEach(x=>x.remove());
+ const box=document.createElement('div');box.className='dropdown';
+ const sel=document.createElement('select');sel.setAttribute('aria-label','Velg tone');
+ for(let n=24;n<=83;n++){const o=document.createElement('option');o.value=n;o.textContent=noteName(n);if(n===seq[i].note)o.selected=true;sel.append(o)}
+ const toggle=document.createElement('button');toggle.textContent=seq[i].on?'STEP ON':'STEP OFF';
+ toggle.addEventListener('click',()=>{seq[i].on=!seq[i].on;draw();openMenu($('steps').children[i],i)});
+ const done=document.createElement('button');done.className='primary';done.textContent='OK';done.addEventListener('click',()=>box.remove());
+ sel.addEventListener('change',()=>{seq[i].note=+sel.value;draw();openMenu($('steps').children[i],i)});
+ box.append(sel,toggle,done);wrap.append(box);
+}
+function allNotesOff(){
+ if(output){try{for(let ch=0;ch<16;ch++)output.send([0xB0+ch,123,0]);}catch(e){}}
+ clearTimeout(gateTimer);
+}
+function sendNote(n,duration){
+ if(!output)return;
+ try{
+  allNotesOff();
+  output.send([0x90,n,100]);
+  gateTimer=setTimeout(()=>{try{output.send([0x80,n,0])}catch(e){}},Math.max(20,duration));
+ }catch(e){$('midiinfo').textContent='MIDI-feil: '+e.message}
+}
+function stop(){
+ playing=false;clearTimeout(clock);allNotesOff();$('play').textContent='▶ PLAY';$('status').textContent='STOPPED · READY';draw();
+}
+function tick(){
+ if(!playing)return;
+ const s=seq[step],n=arp?arpCache[step]:s.note;
+ if(arp||s.on){const bpm=Math.max(40,Math.min(240,+$('tempo').value||120));sendNote(n,60000/bpm/4*(Math.max(5,Math.min(100,+$('gate').value||65))/100))}
+ $('status').textContent='PLAYING · STEP '+String(step+1).padStart(2,'0');draw();
+ const bpm=Math.max(40,Math.min(240,+$('tempo').value||120)),base=60000/bpm/4,sw=+$('swing').value/100,delay=base*(step%2===0?1+sw:1-sw);
+ step++;if(step>=16){if(loop)step=0;else{stop();return}}
+ clock=setTimeout(tick,delay);
+}
+function play(){if(playing)return;playing=true;step=0;arpCache=makeArp();$('play').textContent='Ⅱ PLAYING';tick()}
+function randomSequence(){
+ stop();
+ const scale=[0,2,3,5,7,9,10],base=36+Math.floor(Math.random()*5)*2;
+ const previous=seq;
+ seq=Array.from({length:16},(_,i)=>{
+  let note=base+scale[Math.floor(Math.random()*scale.length)]+(Math.random()<.18?12:0);
+  if(i>0&&Math.random()<.22)note=previous[i-1].note;
+  return{note:Math.max(30,Math.min(72,note)),on:i===0||i===8||Math.random()<.73};
+ });
+ $('preset').value='';arpCache=makeArp();draw();$('status').textContent='RANDOM GROOVE CREATED';
+}
+$('random').addEventListener('click',randomSequence);
+$('play').addEventListener('click',play);$('stop').addEventListener('click',stop);
+$('loop').addEventListener('click',()=>{loop=!loop;$('loop').textContent='LOOP '+(loop?'ON':'OFF');$('loop').classList.toggle('primary',loop)});
+$('swing').addEventListener('input',()=>$('swingval').textContent=$('swing').value);
+$('arp').addEventListener('click',()=>{arp=!arp;$('arp').textContent='ARP '+(arp?'ON':'OFF');$('arp').classList.toggle('primary',arp);arpCache=makeArp();draw()});
+['chord','direction','root','octaves'].forEach(id=>$(id).addEventListener('change',()=>{arpCache=makeArp();draw()}));
+$('preset').addEventListener('change',()=>{if($('preset').value==='')return;stop();seq=presets[+$('preset').value].map((n,i)=>({note:n,on:defaultOn[i]}));draw()});
+$('reset').addEventListener('click',()=>{$('preset').value='0';$('preset').dispatchEvent(new Event('change'))});
+$('allon').addEventListener('click',()=>{seq.forEach(s=>s.on=true);draw()});
+$('clear').addEventListener('click',()=>{stop();seq.forEach(s=>s.on=false);draw()});
+$('save').addEventListener('click',()=>{try{localStorage.setItem('ms20funk14',JSON.stringify(seq));$('status').textContent='SEQUENCE SAVED'}catch(e){$('status').textContent='SAVE NOT AVAILABLE'}});
+$('load').addEventListener('click',()=>{try{const v=JSON.parse(localStorage.getItem('ms20funk14'));if(Array.isArray(v)&&v.length===16){seq=v;draw();$('status').textContent='SEQUENCE LOADED'}else $('status').textContent='NO SAVED SEQUENCE'}catch(e){$('status').textContent='LOAD NOT AVAILABLE'}});
+$('midi').addEventListener('click',async()=>{
+ if(!navigator.requestMIDIAccess){$('midiinfo').textContent='Web MIDI støttes ikke i denne Chrome-versjonen. Prøv oppdatert Chrome.';return}
+ try{
+  access=await navigator.requestMIDIAccess();
+  const outs=[...access.outputs.values()];
+  if(!outs.length){$('midiinfo').textContent='Ingen MIDI-utgang funnet. Sjekk OTG-adapter, USB-kabel og at MS-20 mini har strøm.';return}
+  output=outs.find(o=>/MS.?20|KORG/i.test(o.name))||outs[0];
+  $('midiinfo').textContent='MIDI KLAR · '+output.name+' · Kanal 1';
+  $('midi').textContent='MIDI CONNECTED';$('midi').classList.add('primary');
+  access.onstatechange=()=>{const stillThere=[...access.outputs.values()].find(o=>o.id===output?.id);if(!stillThere){output=null;$('midiinfo').textContent='MIDI-enheten ble koblet fra.';$('midi').textContent='CONNECT MIDI';$('midi').classList.remove('primary')}};
+ }catch(e){$('midiinfo').textContent='MIDI-tilgang avvist eller utilgjengelig: '+e.message}
+});
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>PAFT DUNK 2 — DAF NEON BASS</title>
+<style>
+:root{--bg:#090713;--panel:#171027;--panel2:#211438;--cyan:#00f5ff;--pink:#ff2bd6;--lime:#d7ff00;--orange:#ff8a24;--purple:#a76bff;--text:#f8f4ff;--muted:#a99dbd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#332052 0,#100b1d 42%,#070610 100%);color:var(--text);font:13px system-ui,Segoe UI,sans-serif;padding:10px}
+.app{max-width:1050px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px 14px;flex-wrap:wrap}
+.logo{font-size:clamp(23px,5vw,36px);font-weight:1000;letter-spacing:1px;text-shadow:0 0 12px #00eaff88}
+.logo b{color:var(--pink)}.sub{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.status{color:var(--lime);font-size:10px;font-weight:900;letter-spacing:1px}
+.module{background:linear-gradient(145deg,#1c1430,#100d1e);border:1px solid #594078;border-radius:13px;padding:12px;margin:9px 0;box-shadow:0 7px 24px #0007,inset 0 0 22px #a76bff0b}
+.module.cyan{border-color:#087e8c}.module.pink{border-color:#8d246f}.module.lime{border-color:#647500}.module.orange{border-color:#94511c}
+.head{font-size:12px;font-weight:1000;letter-spacing:1.2px;margin-bottom:10px;color:var(--cyan)}
+.pink .head{color:var(--pink)}.lime .head{color:var(--lime)}.orange .head{color:var(--orange)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:160px}
+button,select,input{font:inherit}button,select{background:#241936;color:var(--text);border:1px solid #655080;border-radius:8px;padding:8px 10px}
+button{font-weight:900;cursor:pointer}button:active{transform:translateY(1px)}button.primary{background:linear-gradient(90deg,#00b9d1,#a800a8);border:0;color:white}
+button.play{background:linear-gradient(90deg,#c4ed00,#ff9e00);color:#15100b;border:0}
+button.stop{border-color:#ff526f;color:#ff8295}
+button.small{font-size:10px;padding:6px 8px}
+select{max-width:100%}
+.steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+.step{padding:5px 1px;height:82px;min-width:0;border:1px solid #514166;background:#100d1d;border-radius:7px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;position:relative}
+.step .n{font-size:9px;color:#8f83a4}.step .note{font-size:10px;font-weight:900;color:#ddd}
+.step.on{border-color:#00cbd9;background:linear-gradient(180deg,#12313a,#171027);box-shadow:0 0 8px #00d9ff33}
+.step.current{outline:2px solid var(--lime);box-shadow:0 0 13px #d7ff0088}
+.step.off{opacity:.42}
+.step .bar{width:65%;height:5px;border-radius:4px;background:var(--pink)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.control{background:#100c1d;border:1px solid #3c2c52;border-radius:9px;padding:9px;min-width:0}
+.control label{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:900;color:#cfc1e5;margin-bottom:7px}
+.control output{color:var(--lime)}input[type=range]{width:100%;accent-color:var(--cyan)}
+.toggle{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:1000;color:var(--lime)}
+.toggle input{accent-color:var(--lime);width:16px;height:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.presetrow{display:flex;gap:6px;flex-wrap:wrap}
+.presetrow button{font-size:10px;border-color:#68428a;background:#211633}
+.notehelp{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.5}
+footer{text-align:center;color:#81758f;font-size:9px;letter-spacing:1.5px;padding:15px}
+@media(max-width:620px){body{padding:7px}.module{padding:9px}.steps{grid-template-columns:repeat(8,minmax(0,1fr))}.step{height:68px}.head{font-size:11px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div><div class="logo">☠ PAFT <b>DUNK</b> 2 ✦</div><div class="sub">DAF NEON BASS EDITION · DEUTSCH AMERICANISH FREUNDSHIP</div></div>
+ <div><div class="sub">SYNTH STATUS</div><div id="status" class="status">● READY — AUDIO STANDBY</div></div>
+</header>
+
+<section class="module cyan">
+ <div class="head">✦ 01 / GROOVE & PRESET REACTOR ☄</div>
+ <div class="row">
+  <select id="preset" class="grow"></select>
+  <button id="loadPreset" class="primary">LOAD PRESET</button>
+  <button id="random" class="small">✧ RANDOM</button>
+ </div>
+ <div class="notehelp">Nightshift ligger først. DAF = industriell synth, amerikansk punk-funk og mørk, dansbar bass.</div>
+</section>
+
+<section class="module pink">
+ <div class="head">☠ 02 / 16-STEP BASS SEQUENCER</div>
+ <div id="steps" class="steps"></div>
+ <div class="row" style="margin-top:9px">
+  <button id="play" class="play">▶ PLAY</button><button id="stop" class="stop">■ STOP</button>
+  <button id="clear" class="small">CLEAR</button><button id="allOn" class="small">ALL ON</button>
+  <button id="saveSeq" class="small">SAVE PATTERN</button>
+ </div>
+ <div class="notehelp">Trykk på et trinn for å slå det av/på. Velg tone i basskontrollene under. Sekvensen går i loop.</div>
+</section>
+
+<section class="module lime">
+ <div class="head">★ 03 / DEEP BASS CORE — SUB SONIC ENGINE</div>
+ <div class="controls">
+  <div class="control"><label for="octave">OCTAVE SHIFT <output id="octaveVal">-1</output></label><select id="octave"><option value="-2">-2 OCT</option><option value="-1" selected>-1 OCT</option><option value="0">0 OCT</option><option value="1">+1 OCT</option><option value="2">+2 OCT</option></select></div>
+  <div class="control"><label for="wave">BASS CHARACTER</label><select id="wave"><option value="sine">PURE ROUND SUB</option><option value="triangle" selected>WARM TRIANGLE</option><option value="sawtooth">DIRTY SAW</option><option value="square">PUNK SQUARE</option></select></div>
+  <div class="control"><label for="cutoff">TONE / FILTER <output id="cutoffVal">180 Hz</output></label><input id="cutoff" type="range" min="45" max="1200" value="180"></div>
+  <div class="control"><label for="drive">GRIT / DRIVE <output id="driveVal">18%</output></label><input id="drive" type="range" min="0" max="80" value="18"></div>
+  <div class="control"><label for="submix">SUB WEIGHT <output id="submixVal">72%</output></label><input id="submix" type="range" min="0" max="100" value="72"></div>
+  <div class="control"><label for="bassVol">BASS LEVEL <output id="bassVolVal">70%</output></label><input id="bassVol" type="range" min="0" max="100" value="70"></div>
+ </div>
+ <div class="notehelp">To oktaver ned gir ekstra dyp tone. Høyttalere og hodetelefoner må kunne gjengi subbass for å høre de laveste frekvensene.</div>
+</section>
+
+<section class="module orange">
+ <div class="head">✹ 04 / GROOVE CONTROL</div>
+ <div class="controls">
+  <div class="control"><label for="bpm">TEMPO <output id="bpmVal">112 BPM</output></label><input id="bpm" type="range" min="45" max="190" value="112"></div>
+  <div class="control"><label for="swing">SWING <output id="swingVal">54%</output></label><input id="swing" type="range" min="50" max="72" value="54"></div>
+  <div class="control"><label for="gate">NOTE LENGTH <output id="gateVal">68%</output></label><input id="gate" type="range" min="15" max="100" value="68"></div>
+  <div class="control"><label for="tone">NOTE ROOT</label><select id="tone"><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select></div>
+ </div>
+</section>
+
+<section class="module cyan">
+ <div class="head">☄ 05 / EFFECTS LAB — EACH MODULE HAS ITS OWN SWITCH</div>
+ <div class="grid2">
+  <div class="control">
+   <div class="row" style="justify-content:space-between"><b>RELEASE FILTER</b><label class="toggle"><input id="releaseOn" type="checkbox" checked> ON</label></div>
+   <label for="release">RELEASE <output id="releaseVal">220 ms</output></label><input id="release" type="range" min="40" max="1600" value="220">
+   <label for="resonance">RESONANCE <output id="resonanceVal">18%</output></label><input id="resonance" type="range" min="0" max="90" value="18">
+  </div>
+  <div class="control">
+   <div class="row" style="justify-content:space-between"><b>ECHO MACHINE</b><label class="toggle"><input id="echoOn" type="checkbox"> ON</label></div>
+   <label for="echoTime">TIME <output id="echoTimeVal">280 ms</output></label><input id="echoTime" type="range" min="60" max="800" value="280">
+   <label for="echoMix">MIX <output id="echoMixVal">22%</output></label><input id="echoMix" type="range" min="0" max="70" value="22">
+  </div>
+  <div class="control">
+   <div class="row" style="justify-content:space-between"><b>CHORUS / FLANGER</b><label class="toggle"><input id="chorusOn" type="checkbox"> ON</label></div>
+   <label for="chorusRate">RATE <output id="chorusRateVal">0.8 Hz</output></label><input id="chorusRate" type="range" min="10" max="35" value="8" disabled>
+   <label for="chorusMix">DEPTH / MIX <output id="chorusMixVal">18%</output></label><input id="chorusMix" type="range" min="0" max="70" value="18">
+  </div>
+  <div class="control">
+   <div class="row" style="justify-content:space-between"><b>ROOM REVERB</b><label class="toggle"><input id="reverbOn" type="checkbox"> ON</label></div>
+   <label for="reverbSize">ROOM SIZE <output id="reverbSizeVal">1.4 s</output></label><input id="reverbSize" type="range" min="3" max="35" value="14">
+   <label for="reverbMix">MIX <output id="reverbMixVal">14%</output></label><input id="reverbMix" type="range" min="0" max="60" value="14">
+  </div>
+ </div>
+ <div class="notehelp">Echo starter AV. Reverb og chorus starter AV. Slå på effektene separat etter smak.</div>
+</section>
+
+<section class="module pink">
+ <div class="head">✦ 06 / MORE COOL PRESETS — YOUR OWN MEMORY</div>
+ <div class="row"><input id="newName" class="grow" placeholder="Navn på ditt preset" maxlength="32"><button id="savePreset" class="primary">＋ SAVE PRESET</button></div>
+ <div class="row" style="margin-top:8px"><select id="userPresets" class="grow"><option value="">Dine lagrede presets …</option></select><button id="deletePreset" class="small">DELETE</button></div>
+ <div class="notehelp">Egne presets lagres lokalt i nettleseren på denne enheten.</div>
+</section>
+<footer>PAFT DUNK 2 · DAF NEON BASS · BUILT FOR LOW END ☠ ✦</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const noteNames=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const basePattern=[0,0,7,0,12,0,5,0,0,7,0,14,0,5,7,0];
+let pattern=basePattern.map((n,i)=>({n,on:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0][i]}));
+let current=-1,playing=false,step=0,timer=null,ctx=null,master=null,filter=null,voiceGain=null,echoDelay=null,echoFeedback=null,echoWet=null,chorusDelay=null,chorusWet=null,chorusLfo=null,chorusLfoGain=null,reverbWet=null,reverbConvolver=null,activeVoices=[];
+const presets=[
+{name:'NIGHTSHIFT',bpm:108,oct:-1,root:0,wave:'triangle',cut:155,drive:14,sub:82,vol:72,notes:[0,0,7,0,12,0,5,0,0,7,0,14,0,5,7,0],on:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0]},
+{name:'DAF — BERLIN MOTOR',bpm:124,oct:-1,root:2,wave:'sawtooth',cut:240,drive:38,sub:64,vol:68,notes:[0,0,3,7,0,10,7,3,0,0,5,8,0,10,7,5],on:[1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1]},
+{name:'DAF — DETROIT FRIEND',bpm:116,oct:-1,root:7,wave:'triangle',cut:190,drive:24,sub:78,vol:73,notes:[0,7,0,12,7,0,10,7,0,5,0,12,10,0,7,5],on:[1,1,0,1,1,0,1,1,1,0,1,1,1,0,1,1]},
+{name:'DAF — PUNK DISCO',bpm:138,oct:0,root:4,wave:'square',cut:420,drive:46,sub:52,vol:62,notes:[0,0,7,12,0,7,10,0,0,12,7,3,0,10,7,5],on:[1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,0]},
+{name:'DAF — AUTOBAHN FUNK',bpm:122,oct:-1,root:9,wave:'sawtooth',cut:310,drive:30,sub:70,vol:68,notes:[0,7,12,7,0,5,10,5,0,7,12,14,10,7,5,0],on:[1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0]},
+{name:'DAF — NEON RIOT',bpm:145,oct:0,root:3,wave:'square',cut:520,drive:54,sub:48,vol:62,notes:[0,3,7,10,0,7,12,10,0,3,7,14,12,10,7,3],on:[1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1]},
+{name:'DAF — FRIENDSHIP MACHINE',bpm:112,oct:-1,root:5,wave:'triangle',cut:205,drive:20,sub:86,vol:75,notes:[0,0,5,7,0,12,7,5,0,0,10,7,0,5,12,7],on:[1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1]},
+{name:'DEEP SPACE',bpm:92,oct:-2,root:0,wave:'sine',cut:95,drive:4,sub:100,vol:76,notes:[0,0,0,7,0,0,5,0,0,0,12,0,0,7,5,0],on:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0]},
+{name:'ULTRA SUB',bpm:84,oct:-2,root:3,wave:'sine',cut:72,drive:2,sub:100,vol:82,notes:[0,0,0,0,7,0,0,0,0,0,5,0,0,0,10,0],on:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0]}
+];
+function audioInit(){
+ if(ctx){if(ctx.state==='suspended')ctx.resume();return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$('status').textContent='WEB AUDIO NOT AVAILABLE';return}
+ ctx=new AC();master=ctx.createGain();master.gain.value=.82;master.connect(ctx.destination);
+ filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=180;filter.Q.value=.7;
+ voiceGain=ctx.createGain();voiceGain.gain.value=.8;filter.connect(voiceGain).connect(master);
+ echoDelay=ctx.createDelay(1);echoFeedback=ctx.createGain();echoWet=ctx.createGain();echoWet.gain.value=0;
+ echoDelay.delayTime.value=.28;echoFeedback.gain.value=.25;echoDelay.connect(echoFeedback).connect(echoDelay);echoDelay.connect(echoWet).connect(master);
+ chorusDelay=ctx.createDelay(.06);chorusWet=ctx.createGain();chorusWet.gain.value=0;chorusLfo=ctx.createOscillator();chorusLfoGain=ctx.createGain();chorusLfo.frequency.value=.8;chorusLfoGain.gain.value=.006;chorusLfo.connect(chorusLfoGain).connect(chorusDelay.delayTime);chorusLfo.start();chorusDelay.connect(chorusWet).connect(master);
+ reverbConvolver=ctx.createConvolver();reverbConvolver.buffer=makeImpulse(1.4);reverbWet=ctx.createGain();reverbWet.gain.value=0;reverbConvolver.connect(reverbWet).connect(master);
+ $('status').textContent='● AUDIO ENGINE READY';
+}
+function makeImpulse(seconds){const len=Math.max(1,Math.floor(ctx.sampleRate*seconds)),b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){let d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}return b}
+function updateFX(){
+ if(!ctx)return;
+ echoWet.gain.setTargetAtTime($('echoOn').checked?+$('echoMix').value/100:0,ctx.currentTime,.03);
+ echoDelay.delayTime.setTargetAtTime(+$('echoTime').value/1000,ctx.currentTime,.03);
+ chorusWet.gain.setTargetAtTime($('chorusOn').checked?+$('chorusMix').value/100:0,ctx.currentTime,.03);
+ chorusLfo.frequency.setTargetAtTime(+$('chorusRate').value/10,ctx.currentTime,.03);
+ chorusLfoGain.gain.setTargetAtTime(+$('chorusMix').value/100*.012,ctx.currentTime,.03);
+ reverbWet.gain.setTargetAtTime($('reverbOn').checked?+$('reverbMix').value/100:0,ctx.currentTime,.03);
+ if(reverbConvolver)reverbConvolver.buffer=makeImpulse(+$('reverbSize').value/10);
+}
+function setRange(id,fmt){$(id).addEventListener('input',()=>{$(id+'Val').textContent=fmt(+$(id).value);if(id==='cutoff'&&filter)filter.frequency.setTargetAtTime(+$(id).value,ctx.currentTime,.04);if(id==='echoTime'||id==='echoMix'||id==='chorusRate'||id==='chorusMix'||id==='reverbSize'||id==='reverbMix')updateFX();if(id==='drive'||id==='submix'||id==='bassVol'){} });}
+setRange('cutoff',v=>v+' Hz');setRange('drive',v=>v+'%');setRange('submix',v=>v+'%');setRange('bassVol',v=>v+'%');setRange('bpm',v=>v+' BPM');setRange('swing',v=>v+'%');setRange('gate',v=>v+'%');setRange('release',v=>v+' ms');setRange('resonance',v=>v+'%');setRange('echoTime',v=>v+' ms');setRange('echoMix',v=>v+'%');setRange('chorusRate',v=>(v/10).toFixed(1)+' Hz');setRange('chorusMix',v=>v+'%');setRange('reverbSize',v=>(v/10).toFixed(1)+' s');setRange('reverbMix',v=>v+'%');
+['echoOn','chorusOn','reverbOn'].forEach(id=>$(id).addEventListener('change',()=>{audioInit();updateFX()}));
+$('releaseOn').addEventListener('change',()=>{});
+$('octave').addEventListener('change',()=>{$('octaveVal').textContent=$('octave').value});
+$('wave').addEventListener('change',()=>{});
+function draw(){const box=$('steps');box.innerHTML='';pattern.forEach((s,i)=>{const b=document.createElement('button');b.className='step '+(s.on?'on':'off')+(i===current?' current':'');b.innerHTML=`<span class="n">${String(i+1).padStart(2,'0')}</span><span class="note">${s.on?noteNames[(s.n+ +$('tone').value)%12]:'—'}</span><span class="bar" style="opacity:${s.on?1:.15}"></span>`;b.onclick=()=>{pattern[i].on=!pattern[i].on;draw()};box.appendChild(b)})}
+function noteOn(midi,duration){
+ audioInit();if(!ctx)return;ctx.resume();
+ const t=ctx.currentTime,oct=+$('octave').value,finalMidi=Math.max(12,Math.min(108,midi+12*oct));
+ const freq=440*Math.pow(2,(finalMidi-69)/12),osc=ctx.createOscillator(),sub=ctx.createOscillator(),g=ctx.createGain(),subg=ctx.createGain(),shaper=ctx.createWaveShaper();
+ osc.type=$('wave').value;osc.frequency.setValueAtTime(freq,t);
+ sub.type='sine';sub.frequency.setValueAtTime(Math.max(12,freq/2),t);
+ const drive=+$('drive').value/100;const curve=new Float32Array(256);for(let i=0;i<256;i++){let x=i*2/255-1;curve[i]=Math.tanh(x*(1+drive*18))}shaper.curve=curve;shaper.oversample='2x';
+ const peak=(+$('bassVol').value/100)*.72;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak*(1-drive*.22)),t+.012);
+ const release=$('releaseOn').checked?+$('release').value/1000:.035;
+ g.gain.setTargetAtTime(.0001,t+Math.max(.04,duration-release*.55),Math.max(.012,release/4));
+ subg.gain.setValueAtTime(.0001,t);subg.gain.linearRampToValueAtTime(peak*(+$('submix').value/100)*.62,t+.018);subg.gain.setTargetAtTime(.0001,t+Math.max(.05,duration),.04);
+ const voiceFilter=ctx.createBiquadFilter();voiceFilter.type='lowpass';voiceFilter.frequency.setValueAtTime(+$('cutoff').value,t);voiceFilter.Q.value=$('releaseOn').checked?+$('resonance').value/18:.7;
+ osc.connect(shaper).connect(voiceFilter).connect(g);g.connect(filter);
+ sub.connect(subg).connect(filter);
+ if($('echoOn').checked){g.connect(echoDelay);subg.connect(echoDelay)}
+ if($('chorusOn').checked){g.connect(chorusDelay)}
+ if($('reverbOn').checked){g.connect(reverbConvolver)}
+ osc.start(t);sub.start(t);const stopAt=t+Math.max(.08,duration+release+.05);osc.stop(stopAt);sub.stop(stopAt);
+ activeVoices.push({osc,sub});setTimeout(()=>{activeVoices=activeVoices.filter(v=>v.osc!==osc)},(duration+release+.2)*1000);
+}
+function tick(){if(!playing)return;const bpm=+$('bpm').value,quarter=60/bpm,sixteenth=quarter/4,swing=(+$('swing').value-50)/100;const s=pattern[step];current=step;draw();if(s.on){let n=36+ +$('tone').value+s.n;noteOn(n,sixteenth*(+$('gate').value/100));}const delay=sixteenth*1000*(step%2===0?1+swing:1-swing);step=(step+1)%16;timer=setTimeout(tick,delay)}
+function play(){audioInit();if(playing)return;playing=true;step=0;$('status').textContent='● PLAYING — DAF BASS';tick()}
+function stop(){playing=false;clearTimeout(timer);current=-1;draw();$('status').textContent='● STOPPED'}
+$('play').onclick=play;$('stop').onclick=stop;$('clear').onclick=()=>{stop();pattern.forEach(s=>s.on=false);draw()};$('allOn').onclick=()=>{pattern.forEach(s=>s.on=true);draw()};
+function applyPreset(p){stop();$('bpm').value=p.bpm;$('bpmVal').textContent=p.bpm+' BPM';$('octave').value=p.oct;$('octaveVal').textContent=p.oct;$('tone').value=p.root;$('wave').value=p.wave;$('cutoff').value=p.cut;$('cutoffVal').textContent=p.cut+' Hz';$('drive').value=p.drive;$('driveVal').textContent=p.drive+'%';$('submix').value=p.sub;$('submixVal').textContent=p.sub+'%';$('bassVol').value=p.vol;$('bassVolVal').textContent=p.vol+'%';pattern=p.notes.map((n,i)=>({n,on:!!p.on[i]}));draw()}
+function populatePresets(){ $('preset').innerHTML='';presets.forEach((p,i)=>{let o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+p.name;$('preset').append(o)})}
+$('loadPreset').onclick=()=>applyPreset(presets[+$('preset').value]);$('preset').onchange=()=>applyPreset(presets[+$('preset').value]);
+$('random').onclick=()=>{pattern=pattern.map((s,i)=>({n:[0,3,5,7,10,12,14][Math.floor(Math.random()*7)],on:Math.random()>.38}));draw()};
+function getCustom(){try{return JSON.parse(localStorage.getItem('paftDunk2Presets')||'[]')}catch(e){return []}}
+function refreshCustom(){const s=$('userPresets');s.innerHTML='<option value="">Dine lagrede presets …</option>';getCustom().forEach((p,i)=>{let o=document.createElement('option');o.value=i;o.textContent=p.name;s.append(o)})}
+$('savePreset').onclick=()=>{const name=$('newName').value.trim();if(!name){alert('Gi presetet et navn først.');return}const p={name,bpm:+$('bpm').value,oct:+$('octave').value,root:+$('tone').value,wave:$('wave').value,cut:+$('cutoff').value,drive:+$('drive').value,sub:+$('submix').value,vol:+$('bassVol').value,notes:pattern.map(s=>s.n),on:pattern.map(s=>s.on?1:0)};const all=getCustom();all.push(p);localStorage.setItem('paftDunk2Presets',JSON.stringify(all));$('newName').value='';refreshCustom();$('userPresets').value=all.length-1;$('status').textContent='● PRESET SAVED'};
+$('userPresets').onchange=()=>{let i=+$('userPresets').value;if($('userPresets').value==='')return;let p=getCustom()[i];if(p)applyPreset(p)};
+$('deletePreset').onclick=()=>{let i=$('userPresets').value;if(i==='')return;let all=getCustom();all.splice(+i,1);localStorage.setItem('paftDunk2Presets',JSON.stringify(all));refreshCustom()};
+$('saveSeq').onclick=()=>{localStorage.setItem('paftDunk2Pattern',JSON.stringify(pattern));$('status').textContent='● PATTERN SAVED'};
+$('tone').onchange=draw;
+populatePresets();refreshCustom();applyPreset(presets[0]);draw();
+})();
+</script>
+</body>
+</html>
