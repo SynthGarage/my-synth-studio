@@ -56,7 +56,7 @@ footer{border-top:1px solid var(--line);padding:17px 0 28px;color:var(--muted);f
  </nav>
  <div id="catalog"></div>
  <div class="empty" id="empty">No instruments match your search.</div>
- <div class="note"><strong>One instrument, one file.</strong> A program can appear in several categories without being duplicated. Program entries are listed here now; their launch links will be connected as the original HTML files are added.</div>
+ <div class="note"><strong>One instrument, one file.</strong> A program can appear in several categories without being duplicated. The eight original sequencers are now linked. Other instruments will be connected as their original HTML files are added.</div>
 </main>
 <footer><span>MY SYNTH STUDIO · by SynthGarage</span><span>Chrome · Android · USB-MIDI ready design</span></footer>
 </div>
@@ -97,7 +97,11 @@ function render(){
   if(!items.length)return;
   total+=items.length;
   html+=`<section><div class="sectionhead"><div><h3>${labels[cat][0]}</h3><p>${labels[cat][1]}</p></div><span class="count">${items.length} ITEMS</span></div><div class="grid">`;
-  items.forEach(p=>{html+=`<div class="item"><span class="itemicon">${p.icon}</span><span class="itembody"><span class="itemname">${p.name}</span><span class="itemmeta">Original HTML instrument · launch link added with program file</span></span><span class="status">Planned</span></div>`});
+  items.forEach(p=>{
+   const ready=["dark-rock-roll","paft-dunk","neon-reaktor-338","bebop-step-machine","ms20-noise-lab","1601-sequencer","funk-sequencer","punk-machine"].includes(p.id);
+   const content=`<span class="itemicon">${p.icon}</span><span class="itembody"><span class="itemname">${p.name}</span><span class="itemmeta">${ready?"Open original HTML instrument":"Instrument entry · program file not added yet"}</span></span><span class="status ${ready?"live":""}">${ready?"OPEN":"Planned"}</span>`;
+   html+=ready?`<a class="item" href="programs/${p.id}.html">${content}</a>`:`<div class="item">${content}</div>`;
+  });
   html+="</div></section>";
  });
  catalog.innerHTML=html;empty.style.display=total?"none":"block";
