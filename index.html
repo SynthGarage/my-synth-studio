@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10111a">
+<meta name="description" content="MY SYNTH STUDIO by SynthGarage — sequencers, drum machines, synthesizers, noise and effects.">
+<title>MY SYNTH STUDIO — SynthGarage</title>
+<style>
+:root{--bg:#10111a;--panel:#191b29;--text:#f2f0f7;--muted:#a6a5b8;--red:#d66b82;--blue:#7da9d8;--purple:#aa8bd0;--teal:#70c4b4;--gold:#d8b477;--line:#34364b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% -10%,#34263c 0,transparent 38%),radial-gradient(ellipse at 100% 10%,#1c3550 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{width:min(1120px,100% - 30px);margin:auto}
+header{padding:24px 0 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,var(--red),var(--purple) 55%,var(--blue));display:grid;place-items:center;color:#171522;font-weight:950;font-size:22px}
+h1{font-size:clamp(20px,4vw,29px);line-height:1.05;letter-spacing:.045em;margin:0;font-weight:850}.by{color:var(--muted);font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-top:5px}
+.pill{border:1px solid #526b67;color:#a7d9c8;background:#19302c;padding:7px 11px;border-radius:99px;font-size:10px;white-space:nowrap}
+.hero{padding:27px 0 23px}.eyebrow{color:var(--teal);font-size:11px;letter-spacing:.22em;font-weight:800;text-transform:uppercase}
+.hero h2{font-size:clamp(28px,6vw,46px);line-height:1.06;max-width:680px;margin:9px 0 10px;letter-spacing:-.035em}.hero p{color:var(--muted);max-width:620px;margin:0}
+.search{margin-top:19px;max-width:560px}.search input{width:100%;background:#171925;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);font:inherit;outline:none}.search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #7da9d822}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:8px 0 26px}
+.navcard{text-align:left;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:13px 11px;background:linear-gradient(145deg,#222437,#171925);cursor:pointer;min-width:0;transition:.18s}
+.navcard:hover,.navcard.active{transform:translateY(-2px);border-color:var(--accent);background:linear-gradient(145deg,#2b2d43,#1b1d2b)}
+.navicon{font-size:20px;display:block;margin-bottom:6px}.navtitle{font-size:10px;font-weight:850;letter-spacing:.06em;display:block}.navcount{font-size:10px;color:var(--muted);display:block;margin-top:3px}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 11px}.sectionhead h3{margin:0;font-size:17px;letter-spacing:.04em}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:12px}.count{color:var(--muted);font-size:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{background:linear-gradient(145deg,#202234,#171925);border:1px solid var(--line);border-radius:14px;padding:13px;min-height:82px;display:flex;align-items:center;gap:11px}
+.itemicon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:#343044;font-size:19px}
+.itembody{min-width:0;flex:1}.itemname{font-weight:750;font-size:13px;line-height:1.3}.itemmeta{font-size:10px;color:var(--muted);margin-top:5px}
+.status{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#d5b98a;border:1px solid #66583f;background:#332c22;padding:4px 7px;border-radius:99px;white-space:nowrap}
+.empty{display:none;color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.note{margin:27px 0 19px;padding:14px;border:1px solid #3c3d53;border-radius:14px;background:#191b29;color:var(--muted);font-size:12px}.note strong{color:var(--text)}
+footer{border-top:1px solid var(--line);padding:17px 0 28px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:650px){.wrap{width:calc(100% - 22px)}header{padding-top:17px}.pill{font-size:9px;padding:6px 8px}nav{grid-template-columns:repeat(2,1fr);gap:8px}.navcard{padding:12px}.navcard:first-child{grid-column:span 2}.grid{grid-template-columns:1fr}.item{min-height:76px}.hero{padding-top:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><div class="logo">SG</div><div><h1>MY SYNTH STUDIO</h1><div class="by">by SynthGarage</div></div></div>
+ <div class="pill">● STUDIO ONLINE</div>
+</header>
+<main>
+ <section class="hero">
+  <div class="eyebrow">YOUR INSTRUMENTS. YOUR SOUND.</div>
+  <h2>A creative playground<br>for electronic music.</h2>
+  <p>Sequencers, drum machines, synthesizers, noise and effects — collected in one compact studio for your browser.</p>
+  <div class="search"><input id="search" type="search" placeholder="Search instruments…" aria-label="Søk etter instrumenter"></div>
+ </section>
+ <nav aria-label="Studio categories">
+  <button class="navcard active" data-filter="all" style="--accent:var(--teal)"><span class="navicon">▦</span><span class="navtitle">ALL STUDIO</span><span class="navcount">Explore everything</span></button>
+  <button class="navcard" data-filter="sequencers" style="--accent:var(--red)"><span class="navicon">▥</span><span class="navtitle">SEQUENCERS</span><span class="navcount">8 instruments</span></button>
+  <button class="navcard" data-filter="drums" style="--accent:var(--gold)"><span class="navicon">◉</span><span class="navtitle">DRUM MACHINES</span><span class="navcount">Rhythm tools</span></button>
+  <button class="navcard" data-filter="synths" style="--accent:var(--blue)"><span class="navicon">⌁</span><span class="navtitle">SYNTHESIZERS</span><span class="navcount">4 instruments</span></button>
+  <button class="navcard" data-filter="effects" style="--accent:var(--purple)"><span class="navicon">✳</span><span class="navtitle">NOISE & EFFECTS</span><span class="navcount">Sound design</span></button>
+ </nav>
+ <div id="catalog"></div>
+ <div class="empty" id="empty">No instruments match your search.</div>
+ <div class="note"><strong>One instrument, one file.</strong> A program can appear in several categories without being duplicated. Program entries are listed here now; their launch links will be connected as the original HTML files are added.</div>
+</main>
+<footer><span>MY SYNTH STUDIO · by SynthGarage</span><span>Chrome · Android · USB-MIDI ready design</span></footer>
+</div>
+<script>
+const programs=[
+{id:"dark-rock-roll",name:"Dark Rock'n'Roll Sequencer",cat:["sequencers"],icon:"⚡"},
+{id:"paft-dunk",name:"PAFT DUNK",cat:["sequencers"],icon:"🌙"},
+{id:"neon-reaktor-338",name:"NEON REAKTOR 338 – Punk Edition",cat:["sequencers"],icon:"☄️"},
+{id:"bebop-step-machine",name:"Bebop Step Machine",cat:["sequencers"],icon:"🎷"},
+{id:"ms20-noise-lab",name:"MS-20 Noise Lab 3.0 – Blood Storm",cat:["sequencers","drums","effects"],icon:"🌩"},
+{id:"1601-sequencer",name:"1601 Sequencer",cat:["sequencers"],icon:"🎚"},
+{id:"funk-sequencer",name:"FUNK Sequencer MS-20 Mini",cat:["sequencers"],icon:"🪩"},
+{id:"punk-machine",name:"PUNK MACHINE",cat:["sequencers","drums"],icon:"🥁"},
+{id:"tribal-drum-module",name:"Tribal Drum Sequencer Module",cat:["drums"],icon:"🪘"},
+{id:"jp8000-supersaw",name:"JP-8000 Supersaw",cat:["synths"],icon:"🌈"},
+{id:"punk-generator-bass",name:"Punk Generator Bass",cat:["synths"],icon:"🎸"},
+{id:"chorus-synth",name:"Chorus Synth",cat:["synths"],icon:"🎤"},
+{id:"kaossilator-pad",name:"Kaossilator Pad",cat:["synths"],icon:"🟣"},
+{id:"noise-generators",name:"Noise Generators",cat:["effects"],icon:"〰️"},
+{id:"filters",name:"Filters & Resonance",cat:["effects"],icon:"🎛"},
+{id:"echo",name:"Echo & Delay",cat:["effects"],icon:"🔁"},
+{id:"chorus",name:"Chorus",cat:["effects"],icon:"🌊"},
+{id:"reverb",name:"Reverb",cat:["effects"],icon:"✨"}
+];
+const labels={
+sequencers:["SEQUENCERS","The eight core step and pattern machines."],
+drums:["DRUM MACHINES","Dedicated drum instruments and rhythm modules."],
+synths:["SYNTHESIZERS","Playable instruments and sound generators."],
+effects:["NOISE & EFFECTS","Noise sources, filters and studio effects."]
+};
+let active="all";
+const catalog=document.getElementById("catalog"),search=document.getElementById("search"),empty=document.getElementById("empty");
+function render(){
+ const q=search.value.trim().toLowerCase(),cats=active==="all"?["sequencers","drums","synths","effects"]:[active];
+ let total=0,html="";
+ cats.forEach(cat=>{
+  const items=programs.filter(p=>p.cat.includes(cat)&&p.name.toLowerCase().includes(q));
+  if(!items.length)return;
+  total+=items.length;
+  html+=`<section><div class="sectionhead"><div><h3>${labels[cat][0]}</h3><p>${labels[cat][1]}</p></div><span class="count">${items.length} ITEMS</span></div><div class="grid">`;
+  items.forEach(p=>{html+=`<div class="item"><span class="itemicon">${p.icon}</span><span class="itembody"><span class="itemname">${p.name}</span><span class="itemmeta">Original HTML instrument · launch link added with program file</span></span><span class="status">Planned</span></div>`});
+  html+="</div></section>";
+ });
+ catalog.innerHTML=html;empty.style.display=total?"none":"block";
+}
+document.querySelectorAll(".navcard").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.filter;document.querySelectorAll(".navcard").forEach(x=>x.classList.toggle("active",x===b));render()}));
+search.addEventListener("input",render);render();
+</script>
+</body>
+</html>
