@@ -32,6 +32,25 @@ nav{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:8px 0 26px}
 .note{margin:27px 0 19px;padding:14px;border:1px solid #3c3d53;border-radius:14px;background:#191b29;color:var(--muted);font-size:12px}.note strong{color:var(--text)}
 footer{border-top:1px solid var(--line);padding:17px 0 28px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:650px){.wrap{width:calc(100% - 22px)}header{padding-top:17px}.pill{font-size:9px;padding:6px 8px}nav{grid-template-columns:repeat(2,1fr);gap:8px}.navcard{padding:12px}.navcard:first-child{grid-column:span 2}.grid{grid-template-columns:1fr}.item{min-height:76px}.hero{padding-top:19px}}
+
+/* SynthGarage readability update */
+:root{--ink:#f7f8ff;--muted:#c8d1e4;--teal:#00e6c3;--red:#ff647c;--gold:#ffc857;--blue:#66aaff;--purple:#c29bff}
+body{color:#f7f8ff}
+.hero p,.sectionhead p,.navcount,.itemmeta,.note,footer,.sub,.empty{color:#d4dced!important}
+.navcard{background:#171f31!important;border:1px solid #52617a!important;color:#fff!important}
+.navcard.active{background:#26364d!important;border:2px solid var(--accent)!important;box-shadow:0 0 0 2px #ffffff12!important}
+.navtitle,.itemname,h2,h3{color:#fff!important;text-shadow:0 1px 2px #0008}
+.navcount{font-weight:600!important}
+.item{background:#182235!important;border:1px solid #52617a!important;color:#fff!important}
+.item:hover{background:#26364d!important;border-color:#9fb3d1!important}
+.itemmeta{font-weight:600!important}
+.status.live{color:#74f0bd!important;background:#123b35!important}
+.count{color:#f4f7ff!important;background:#35445d!important}
+.search input{color:#fff!important;background:#111a2a!important;border:1px solid #71809a!important}
+.search input::placeholder{color:#b9c5d9!important}
+.note{background:#182235!important;border-left:3px solid #00d6b2!important;padding:12px!important;border-radius:8px!important}
+@media(max-width:600px){.navtitle{font-size:14px!important}.navcount,.itemmeta,.note{font-size:12px!important;line-height:1.5!important}.itemname{font-size:15px!important}}
+
 </style>
 </head>
 <body>
