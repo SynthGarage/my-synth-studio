@@ -67,7 +67,7 @@ input[type=range]{width:100%;accent-color:#eaff00}
    <div class="field"><label for="gate">GATE · %</label><input id="gate" type="number" min="5" max="100" value="65"></div>
   </div>
   <div class="field" style="margin-top:9px"><label for="swing">SWING · <span id="swingval">0</span>%</label><input id="swing" type="range" min="0" max="60" value="0"></div>
-  <div class="row" style="margin-top:9px"><button id="loop" class="primary grow">LOOP ON</button><button id="midi" class="grow">CONNECT MIDI</button></div>
+  <div class="row" style="margin-top:9px"><button id="loop" class="primary grow">LOOP ON</button><button id="midi" class="grow primary">CONNECT KORG MIDI</button><button id="miditest" class="grow" disabled>TEST NOTE</button></div>
  </section>
  <section class="module green">
   <div class="head">04 / ARPEGGIATOR</div>
@@ -80,7 +80,7 @@ input[type=range]{width:100%;accent-color:#eaff00}
 <section class="module orange">
  <div class="head">05 / MIDI & USER SEQUENCES</div>
  <div class="row" style="flex-wrap:wrap"><button id="save">SAVE SEQUENCE</button><button id="load">LOAD SAVED</button><button id="clear">CLEAR</button></div>
- <div id="midiinfo" class="small" style="margin-top:8px">MIDI: Ikke tilkoblet · Koble til MS-20 mini med USB OTG.</div>
+ <div id="midiinfo" class="small" style="margin-top:8px">MIDI OUT: Ikke tilkoblet · Koble Korg MS-20 mini til USB og trykk CONNECT KORG MIDI.</div>
 </section>
 <div class="small" style="text-align:center">RANDOM lager nye toner og rytmer · Gul LED viser aktivt trinn</div>
 </main>
@@ -145,7 +145,7 @@ function sendNote(n,duration){
   allNotesOff();
   output.send([0x90,n,100]);
   gateTimer=setTimeout(()=>{try{output.send([0x80,n,0])}catch(e){}},Math.max(20,duration));
- }catch(e){$('midiinfo').textContent='MIDI-feil: '+e.message}
+ }catch(e){$('midiinfo').textContent='MIDI SEND ERROR: '+e.message}
 }
 function stop(){
  playing=false;clearTimeout(clock);allNotesOff();$('play').textContent='▶ PLAY';$('status').textContent='STOPPED · READY';draw();
@@ -182,19 +182,20 @@ $('reset').addEventListener('click',()=>{$('preset').value='0';$('preset').dispa
 $('allon').addEventListener('click',()=>{seq.forEach(s=>s.on=true);draw()});
 $('clear').addEventListener('click',()=>{stop();seq.forEach(s=>s.on=false);draw()});
 $('save').addEventListener('click',()=>{try{localStorage.setItem('ms20funk14',JSON.stringify(seq));$('status').textContent='SEQUENCE SAVED'}catch(e){$('status').textContent='SAVE NOT AVAILABLE'}});
-$('load').addEventListener('click',()=>{try{const v=JSON.parse(localStorage.getItem('ms20funk14'));if(Array.isArray(v)&&v.length===16){seq=v;draw();$('status').textContent='SEQUENCE LOADED'}else $('status').textContent='NO SAVED SEQUENCE'}catch(e){$('status').textContent='LOAD NOT AVAILABLE'}});
+$('load').addEventListener('click',()=>{try{const v=JSON.parse(localStorage.getItem('ms20funk14'));if(Array.isArray(v)&&v.length===32){seq=v;draw();$('status').textContent='SEQUENCE LOADED'}else $('status').textContent='NO SAVED 32-STEP SEQUENCE'}catch(e){$('status').textContent='LOAD NOT AVAILABLE'}});
 $('midi').addEventListener('click',async()=>{
- if(!navigator.requestMIDIAccess){$('midiinfo').textContent='Web MIDI støttes ikke i denne Chrome-versjonen. Prøv oppdatert Chrome.';return}
+ if(!navigator.requestMIDIAccess){$('midiinfo').textContent='WEB MIDI NOT AVAILABLE: Use an updated Chrome browser. If this is Android Chrome, MIDI support may be limited on this device.';return}
  try{
-  access=await navigator.requestMIDIAccess();
+  access=await navigator.requestMIDIAccess({sysex:false});
   const outs=[...access.outputs.values()];
-  if(!outs.length){$('midiinfo').textContent='Ingen MIDI-utgang funnet. Sjekk OTG-adapter, USB-kabel og at MS-20 mini har strøm.';return}
+  if(!outs.length){$('midiinfo').textContent='NO MIDI OUTPUT FOUND · Check USB-C cable/OTG, Korg power and Android USB permission.';return}
   output=outs.find(o=>/MS.?20|KORG/i.test(o.name))||outs[0];
-  $('midiinfo').textContent='MIDI KLAR · '+output.name+' · Kanal 1';
-  $('midi').textContent='MIDI CONNECTED';$('midi').classList.add('primary');
-  access.onstatechange=()=>{const stillThere=[...access.outputs.values()].find(o=>o.id===output?.id);if(!stillThere){output=null;$('midiinfo').textContent='MIDI-enheten ble koblet fra.';$('midi').textContent='CONNECT MIDI';$('midi').classList.remove('primary')}};
- }catch(e){$('midiinfo').textContent='MIDI-tilgang avvist eller utilgjengelig: '+e.message}
+  $('midiinfo').textContent='MIDI CONNECTED · '+output.name+' · CHANNEL 1 · Press TEST NOTE';
+  $('midi').textContent='KORG MIDI CONNECTED';$('midi').classList.add('primary');$('miditest').disabled=false;
+  access.onstatechange=()=>{const stillThere=output&&[...access.outputs.values()].find(o=>o.id===output.id);if(!stillThere){output=null;$('midiinfo').textContent='MIDI DEVICE DISCONNECTED';$('midi').textContent='CONNECT KORG MIDI';$('miditest').disabled=true;$('midi').classList.remove('primary')}};
+ }catch(e){$('midiinfo').textContent='MIDI ACCESS FAILED · '+e.message+' · Check Chrome site permissions and USB connection.'}
 });
+$('miditest').addEventListener('click',()=>{if(!output)return;sendNote(60,350);$('midiinfo').textContent='TEST NOTE SENT · C4 · '+output.name+' · CHANNEL 1'});
 draw();
 })();
 </script>
