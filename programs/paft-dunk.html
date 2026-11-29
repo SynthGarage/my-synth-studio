@@ -23,7 +23,7 @@ button.play{background:linear-gradient(90deg,#c4ed00,#ff9e00);color:#15100b;bord
 button.stop{border-color:#ff526f;color:#ff8295}
 button.small{font-size:10px;padding:6px 8px}
 select{max-width:100%}
-.steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .step{padding:5px 1px;height:82px;min-width:0;border:1px solid #514166;background:#100d1d;border-radius:7px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;position:relative}
 .step .n{font-size:9px;color:#8f83a4}.step .note{font-size:10px;font-weight:900;color:#ddd}
 .step.on{border-color:#00cbd9;background:linear-gradient(180deg,#12313a,#171027);box-shadow:0 0 8px #00d9ff33}
@@ -128,25 +128,26 @@ footer{text-align:center;color:#81758f;font-size:9px;letter-spacing:1.5px;paddin
  <div class="row" style="margin-top:8px"><select id="userPresets" class="grow"><option value="">Dine lagrede presets …</option></select><button id="deletePreset" class="small">DELETE</button></div>
  <div class="notehelp">Egne presets lagres lokalt i nettleseren på denne enheten.</div>
 </section>
+<section class="module orange" id="midiPanel"><div class="head">MIDI OUT · KORG MS-20 MINI</div><div class="row"><button id="midiConnect" type="button">CONNECT MIDI</button><select id="midiOut" class="grow"><option value="">Select MIDI output…</option></select><span id="midiStatus" class="small">MIDI NOT CONNECTED</span></div><div class="small" style="margin-top:7px">USB-C / OTG · MIDI channel 1</div></section>
 <footer>PAFT DUNK 2 · DAF NEON BASS · BUILT FOR LOW END ☠ ✦</footer>
 </main>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
 const noteNames=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const basePattern=[0,0,7,0,12,0,5,0,0,7,0,14,0,5,7,0];
-let pattern=basePattern.map((n,i)=>({n,on:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0][i]}));
+const basePattern=[0, 0, 7, 0, 12, 0, 5, 0, 0, 7, 0, 14, 0, 5, 7, 0, 0, 0, 7, 0, 12, 0, 5, 0, 0, 7, 0, 14, 0, 5, 7, 0];
+let pattern=basePattern.map((n,i)=>({n,on:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0][i]}));
 let current=-1,playing=false,step=0,timer=null,ctx=null,master=null,filter=null,voiceGain=null,echoDelay=null,echoFeedback=null,echoWet=null,chorusDelay=null,chorusWet=null,chorusLfo=null,chorusLfoGain=null,reverbWet=null,reverbConvolver=null,activeVoices=[];
 const presets=[
-{name:'NIGHTSHIFT',bpm:108,oct:-1,root:0,wave:'triangle',cut:155,drive:14,sub:82,vol:72,notes:[0,0,7,0,12,0,5,0,0,7,0,14,0,5,7,0],on:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0]},
-{name:'DAF — BERLIN MOTOR',bpm:124,oct:-1,root:2,wave:'sawtooth',cut:240,drive:38,sub:64,vol:68,notes:[0,0,3,7,0,10,7,3,0,0,5,8,0,10,7,5],on:[1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1]},
-{name:'DAF — DETROIT FRIEND',bpm:116,oct:-1,root:7,wave:'triangle',cut:190,drive:24,sub:78,vol:73,notes:[0,7,0,12,7,0,10,7,0,5,0,12,10,0,7,5],on:[1,1,0,1,1,0,1,1,1,0,1,1,1,0,1,1]},
-{name:'DAF — PUNK DISCO',bpm:138,oct:0,root:4,wave:'square',cut:420,drive:46,sub:52,vol:62,notes:[0,0,7,12,0,7,10,0,0,12,7,3,0,10,7,5],on:[1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,0]},
-{name:'DAF — AUTOBAHN FUNK',bpm:122,oct:-1,root:9,wave:'sawtooth',cut:310,drive:30,sub:70,vol:68,notes:[0,7,12,7,0,5,10,5,0,7,12,14,10,7,5,0],on:[1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0]},
-{name:'DAF — NEON RIOT',bpm:145,oct:0,root:3,wave:'square',cut:520,drive:54,sub:48,vol:62,notes:[0,3,7,10,0,7,12,10,0,3,7,14,12,10,7,3],on:[1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1]},
-{name:'DAF — FRIENDSHIP MACHINE',bpm:112,oct:-1,root:5,wave:'triangle',cut:205,drive:20,sub:86,vol:75,notes:[0,0,5,7,0,12,7,5,0,0,10,7,0,5,12,7],on:[1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1]},
-{name:'DEEP SPACE',bpm:92,oct:-2,root:0,wave:'sine',cut:95,drive:4,sub:100,vol:76,notes:[0,0,0,7,0,0,5,0,0,0,12,0,0,7,5,0],on:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0]},
-{name:'ULTRA SUB',bpm:84,oct:-2,root:3,wave:'sine',cut:72,drive:2,sub:100,vol:82,notes:[0,0,0,0,7,0,0,0,0,0,5,0,0,0,10,0],on:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0]}
+{name:'NIGHTSHIFT',bpm:108,oct:-1,root:0,wave:'triangle',cut:155,drive:14,sub:82,vol:72,notes:[0, 0, 7, 0, 12, 0, 5, 0, 0, 7, 0, 14, 0, 5, 7, 0, 0, 0, 7, 0, 12, 0, 5, 0, 0, 7, 0, 14, 0, 5, 7, 0],on:[1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]},
+{name:'DAF — BERLIN MOTOR',bpm:124,oct:-1,root:2,wave:'sawtooth',cut:240,drive:38,sub:64,vol:68,notes:[0, 0, 3, 7, 0, 10, 7, 3, 0, 0, 5, 8, 0, 10, 7, 5, 0, 0, 3, 7, 0, 10, 7, 3, 0, 0, 5, 8, 0, 10, 7, 5],on:[1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1]},
+{name:'DAF — DETROIT FRIEND',bpm:116,oct:-1,root:7,wave:'triangle',cut:190,drive:24,sub:78,vol:73,notes:[0, 7, 0, 12, 7, 0, 10, 7, 0, 5, 0, 12, 10, 0, 7, 5, 0, 7, 0, 12, 7, 0, 10, 7, 0, 5, 0, 12, 10, 0, 7, 5],on:[1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1]},
+{name:'DAF — PUNK DISCO',bpm:138,oct:0,root:4,wave:'square',cut:420,drive:46,sub:52,vol:62,notes:[0, 0, 7, 12, 0, 7, 10, 0, 0, 12, 7, 3, 0, 10, 7, 5, 0, 0, 7, 12, 0, 7, 10, 0, 0, 12, 7, 3, 0, 10, 7, 5],on:[1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0]},
+{name:'DAF — AUTOBAHN FUNK',bpm:122,oct:-1,root:9,wave:'sawtooth',cut:310,drive:30,sub:70,vol:68,notes:[0, 7, 12, 7, 0, 5, 10, 5, 0, 7, 12, 14, 10, 7, 5, 0, 0, 7, 12, 7, 0, 5, 10, 5, 0, 7, 12, 14, 10, 7, 5, 0],on:[1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0]},
+{name:'DAF — NEON RIOT',bpm:145,oct:0,root:3,wave:'square',cut:520,drive:54,sub:48,vol:62,notes:[0, 3, 7, 10, 0, 7, 12, 10, 0, 3, 7, 14, 12, 10, 7, 3, 0, 3, 7, 10, 0, 7, 12, 10, 0, 3, 7, 14, 12, 10, 7, 3],on:[1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1]},
+{name:'DAF — FRIENDSHIP MACHINE',bpm:112,oct:-1,root:5,wave:'triangle',cut:205,drive:20,sub:86,vol:75,notes:[0, 0, 5, 7, 0, 12, 7, 5, 0, 0, 10, 7, 0, 5, 12, 7, 0, 0, 5, 7, 0, 12, 7, 5, 0, 0, 10, 7, 0, 5, 12, 7],on:[1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1]},
+{name:'DEEP SPACE',bpm:92,oct:-2,root:0,wave:'sine',cut:95,drive:4,sub:100,vol:76,notes:[0, 0, 0, 7, 0, 0, 5, 0, 0, 0, 12, 0, 0, 7, 5, 0, 0, 0, 0, 7, 0, 0, 5, 0, 0, 0, 12, 0, 0, 7, 5, 0],on:[1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]},
+{name:'ULTRA SUB',bpm:84,oct:-2,root:3,wave:'sine',cut:72,drive:2,sub:100,vol:82,notes:[0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 5, 0, 0, 0, 10, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 5, 0, 0, 0, 10, 0],on:[1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]}
 ];
 function audioInit(){
  if(ctx){if(ctx.state==='suspended')ctx.resume();return}
@@ -199,9 +200,10 @@ function noteOn(midi,duration){
  osc.start(t);sub.start(t);const stopAt=t+Math.max(.08,duration+release+.05);osc.stop(stopAt);sub.stop(stopAt);
  activeVoices.push({osc,sub});setTimeout(()=>{activeVoices=activeVoices.filter(v=>v.osc!==osc)},(duration+release+.2)*1000);
 }
-function tick(){if(!playing)return;const bpm=+$('bpm').value,quarter=60/bpm,sixteenth=quarter/4,swing=(+$('swing').value-50)/100;const s=pattern[step];current=step;draw();if(s.on){let n=36+ +$('tone').value+s.n;noteOn(n,sixteenth*(+$('gate').value/100));}const delay=sixteenth*1000*(step%2===0?1+swing:1-swing);step=(step+1)%16;timer=setTimeout(tick,delay)}
+function sendMidiNote(note,duration){if(!midiOutput)return;try{midiOutput.send([0x90,Math.max(0,Math.min(127,note)),100]);clearTimeout(midiGate);midiGate=setTimeout(()=>{try{midiOutput&&midiOutput.send([0x80,Math.max(0,Math.min(127,note)),0])}catch(e){}},Math.max(25,duration))}catch(e){$('midiStatus').textContent='MIDI ERROR: '+e.message}}
+function tick(){if(!playing)return;const bpm=+$('bpm').value,quarter=60/bpm,sixteenth=quarter/4,swing=(+$('swing').value-50)/100;const s=pattern[step];current=step;draw();if(s.on){let n=36+ +$('tone').value+s.n;noteOn(n,sixteenth*(+$('gate').value/100));sendMidiNote(n+12*(+$('octave').value),sixteenth*1000*(+$('gate').value/100));}const delay=sixteenth*1000*(step%2===0?1+swing:1-swing);step=(step+1)%32;timer=setTimeout(tick,delay)}
 function play(){audioInit();if(playing)return;playing=true;step=0;$('status').textContent='● PLAYING — DAF BASS';tick()}
-function stop(){playing=false;clearTimeout(timer);current=-1;draw();$('status').textContent='● STOPPED'}
+function stop(){playing=false;clearTimeout(timer);clearTimeout(midiGate);if(midiOutput){try{midiOutput.send([0xB0,123,0])}catch(e){}}current=-1;draw();$('status').textContent='● STOPPED'}
 $('play').onclick=play;$('stop').onclick=stop;$('clear').onclick=()=>{stop();pattern.forEach(s=>s.on=false);draw()};$('allOn').onclick=()=>{pattern.forEach(s=>s.on=true);draw()};
 function applyPreset(p){stop();$('bpm').value=p.bpm;$('bpmVal').textContent=p.bpm+' BPM';$('octave').value=p.oct;$('octaveVal').textContent=p.oct;$('tone').value=p.root;$('wave').value=p.wave;$('cutoff').value=p.cut;$('cutoffVal').textContent=p.cut+' Hz';$('drive').value=p.drive;$('driveVal').textContent=p.drive+'%';$('submix').value=p.sub;$('submixVal').textContent=p.sub+'%';$('bassVol').value=p.vol;$('bassVolVal').textContent=p.vol+'%';pattern=p.notes.map((n,i)=>({n,on:!!p.on[i]}));draw()}
 function populatePresets(){ $('preset').innerHTML='';presets.forEach((p,i)=>{let o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+p.name;$('preset').append(o)})}
@@ -214,7 +216,8 @@ $('userPresets').onchange=()=>{let i=+$('userPresets').value;if($('userPresets')
 $('deletePreset').onclick=()=>{let i=$('userPresets').value;if(i==='')return;let all=getCustom();all.splice(+i,1);localStorage.setItem('paftDunk2Presets',JSON.stringify(all));refreshCustom()};
 $('saveSeq').onclick=()=>{localStorage.setItem('paftDunk2Pattern',JSON.stringify(pattern));$('status').textContent='● PATTERN SAVED'};
 $('tone').onchange=draw;
-populatePresets();refreshCustom();applyPreset(presets[0]);draw();
+populatePresets();refreshCustom();applyPreset(presets[0]);$('midiConnect').onclick=async()=>{if(!navigator.requestMIDIAccess){$('midiStatus').textContent='WEB MIDI NOT SUPPORTED';return}try{midiAccess=await navigator.requestMIDIAccess();const outs=[...midiAccess.outputs.values()];$('midiOut').innerHTML='<option value="">Select MIDI output…</option>'+outs.map(o=>'<option value="'+o.id+'">'+o.name+'</option>').join('');if(!outs.length){$('midiStatus').textContent='NO MIDI OUTPUT FOUND';return}$('midiStatus').textContent='SELECT MIDI OUTPUT'}catch(e){$('midiStatus').textContent='MIDI ACCESS DENIED'}};$('midiOut').onchange=()=>{midiOutput=midiAccess?.outputs.get($('midiOut').value)||null;$('midiStatus').textContent=midiOutput?'CONNECTED · '+midiOutput.name:'MIDI NOT CONNECTED'};
+draw();
 })();
 </script>
 </body>
